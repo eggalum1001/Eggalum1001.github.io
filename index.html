@@ -3160,6 +3160,16 @@ const { data: codes, error: codesError } = await db
 
 const codeMap = {};
 (codes || []).forEach(c => { codeMap[c.job_id] = c.code; });
+    // Fetch client contact info (RLS: only visible to the assigned worker)
+const { data: contacts, error: contactsError } = await db
+    .from('job_contacts')
+    .select('job_id, client_name, client_phone')
+    .in('job_id', jobIds);
+
+if (contactsError) console.error('Contacts fetch error:', contactsError);
+
+const contactMap = {};
+(contacts || []).forEach(c => { contactMap[c.job_id] = c; });
 
     if (!jobs || jobs.length === 0) {
         jobsList.innerHTML = `
@@ -3577,6 +3587,18 @@ const codeMap = {};
     <i class="fas fa-clock"></i>
     <span>Posted ${timePassed}</span>
 </div>
+${contactMap[job.id] ? `
+<div style="background: #e7f3ff; border-left: 4px solid var(--primary); padding: 15px; border-radius: 6px; margin: 15px 0;">
+    <h4 style="color: var(--primary); margin-bottom: 10px; font-size: 0.95rem;">
+        <i class="fas fa-user"></i> Client Contact
+    </h4>
+    <p style="margin-bottom: 10px;"><strong>${contactMap[job.id].client_name}</strong></p>
+    <a href="tel:${contactMap[job.id].client_phone}"
+       style="display: inline-flex; align-items: center; gap: 8px; background: var(--primary); color: white; padding: 10px 18px; border-radius: 6px; text-decoration: none; font-weight: 600;">
+        <i class="fas fa-phone"></i> ${contactMap[job.id].client_phone}
+    </a>
+</div>
+` : ''}
 ${codeMap[job.id] ? `
 <div class="shared-code-box" style="padding: 15px; margin: 15px 0;">
     <h3 style="font-size: 0.8rem;">Verification Code</h3>
