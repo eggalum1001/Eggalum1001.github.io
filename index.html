@@ -4052,7 +4052,6 @@ const signupResult = document.getElementById('signupResult');
 let currentUser = null;
 
 function updateAuthUI(user) {
-    console.log('updateAuthUI called. user:', user);
     currentUser = user;
 
     if (user) {
@@ -4065,6 +4064,12 @@ function updateAuthUI(user) {
         signupBtn.style.display = '';
         logoutBtn.style.display = 'none';
         unsubscribeFromJobUpdates();
+
+        // Clear protected content
+        ['availableJobsList', 'myAssignmentsList', 'myHistoryList', 'jobsList'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = '';
+        });
     }
 }
 
