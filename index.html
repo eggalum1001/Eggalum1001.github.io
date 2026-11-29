@@ -3364,12 +3364,12 @@ async function displayAvailableJobs() {
     }
 
     const { data: jobs, error } = await db
-        .from('jobs')
-        .select('*')
-        .eq('status', 'searching')
-        .neq('user_id', currentUser.id)
-        .in('service', workerProfile.services)
-        .order('posted_at', { ascending: false });
+    .from('jobs')
+    .select('*')
+    .in('status', ['searching', 'waitlisted'])
+    .neq('user_id', currentUser.id)
+    .in('service', workerProfile.services)
+    .order('posted_at', { ascending: false });
 
     console.log('Available jobs:', jobs, 'Error:', error);
 
