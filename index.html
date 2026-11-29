@@ -3399,7 +3399,7 @@ async function displayAvailableJobs() {
         card.innerHTML = `
             <div class="job-header">
                 <div class="job-title">${job.title}</div>
-                <div class="job-status ${job.status}">Searching</div>
+                <div class="job-status ${job.status}">${job.status === 'waitlisted' ? 'Waitlisted' : 'Searching'}</div>
             </div>
             <div class="job-details">
                 <div class="job-detail">
@@ -3473,11 +3473,11 @@ async function acceptJob(jobId) {
     };
 
     const { data: updated, error } = await db
-        .from('jobs')
-        .update({ status: 'accepted', assigned_worker: assignedWorker })
-        .eq('id', Number(jobId))
-        .eq('status', 'searching')
-        .select();
+    .from('jobs')
+    .update({ status: 'accepted', assigned_worker: assignedWorker })
+    .eq('id', Number(jobId))
+    .in('status', ['searching', 'waitlisted'])
+    .select();
 
     if (error) {
         console.error('Accept error:', error);
