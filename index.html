@@ -3160,16 +3160,7 @@ const { data: codes, error: codesError } = await db
 
 const codeMap = {};
 (codes || []).forEach(c => { codeMap[c.job_id] = c.code; });
-    // Fetch client contact info (RLS: only visible to the assigned worker)
-const { data: contacts, error: contactsError } = await db
-    .from('job_contacts')
-    .select('job_id, client_name, client_phone')
-    .in('job_id', jobIds);
-
-if (contactsError) console.error('Contacts fetch error:', contactsError);
-
-const contactMap = {};
-(contacts || []).forEach(c => { contactMap[c.job_id] = c; });
+    
 
     if (!jobs || jobs.length === 0) {
         jobsList.innerHTML = `
@@ -3536,6 +3527,16 @@ const { data: codes } = await db
     .in('job_id', jobIds);
 const codeMap = {};
 (codes || []).forEach(c => { codeMap[c.job_id] = c.code; });
+            // Fetch client contact info (RLS: only visible to the assigned worker)
+const { data: contacts, error: contactsError } = await db
+    .from('job_contacts')
+    .select('job_id, client_name, client_phone')
+    .in('job_id', jobIds);
+
+if (contactsError) console.error('Contacts fetch error:', contactsError);
+
+const contactMap = {};
+(contacts || []).forEach(c => { contactMap[c.job_id] = c; });
 
     if (!jobs || jobs.length === 0) {
         container.innerHTML = `
