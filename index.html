@@ -1306,8 +1306,9 @@
                     <li><a href="#" class="tab-link" data-tab="post-job">Post a Job</a></li>
                     <li><a href="#" class="tab-link" data-tab="jobs">My Jobs</a></li>
                     <li><a href="#" class="tab-link" data-tab="verify">Verify Worker</a></li>
-                    <li><a href="#" class="tab-link" data-tab="become-member">Become a Worker</a></li>
-                    <li><a href="#" class="tab-link" data-tab="worker-dashboard">Worker Dashboard</a></li>
+                    <li id="workerDashboardNavItem" style="display: none;">
+    <a href="#" class="tab-link" data-tab="worker-dashboard">Worker Dashboard</a>
+                    </li>
                 </ul>
                 <div class="auth-buttons">
     <a href="#" class="btn btn-outline" id="loginBtn">Log In</a>
@@ -2113,7 +2114,7 @@
                         <li><a href="#">Safety</a></li>
                         <li><a href="#">Terms of Service</a></li>
                         <li><a href="#">Privacy Policy</a></li>
-                        <li><a href="#">Become a Worker</a></li>
+                        <li><a href="#" class="tab-link" data-tab="become-member">Become a Worker</a></li>
                     </ul>
                 </div>
             </div>
@@ -4059,12 +4060,30 @@ function updateAuthUI(user) {
         loginBtn.style.display = 'none';
         signupBtn.style.display = 'none';
         logoutBtn.style.display = 'inline-block';
+        // Show worker dashboard nav only for approved workers
+(async () => {
+    const { data: profile } = await db
+        .from('workers')
+        .select('verification_status')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+    const navItem = document.getElementById('workerDashboardNavItem');
+    if (navItem) {
+        navItem.style.display = (profile && profile.verification_status === 'approved')
+            ? 'list-item'
+            : 'none';
+    }
+})();
         subscribeToJobUpdates();
     } else {
         loginBtn.style.display = '';
         signupBtn.style.display = '';
         logoutBtn.style.display = 'none';
+        const navItem = document.getElementById('workerDashboardNavItem');
+if (navItem) navItem.style.display = 'none';
         unsubscribeFromJobUpdates();
+        
 
         // Clear protected content
         ['availableJobsList', 'myAssignmentsList', 'myHistoryList', 'jobsList'].forEach(id => {
