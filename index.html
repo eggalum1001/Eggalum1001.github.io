@@ -4060,6 +4060,7 @@ function updateAuthUI(user) {
         loginBtn.style.display = 'none';
         signupBtn.style.display = 'none';
         logoutBtn.style.display = 'inline-block';
+        subscribeToJobUpdates();
         // Show worker dashboard nav only for approved workers
 (async () => {
     const { data: profile } = await db
@@ -4075,7 +4076,6 @@ function updateAuthUI(user) {
             : 'none';
     }
 })();
-        subscribeToJobUpdates();
     } else {
         loginBtn.style.display = '';
         signupBtn.style.display = '';
