@@ -2160,6 +2160,10 @@
             document.addEventListener('click', function(e) {
     console.log('CLICK REACHED DOCUMENT:', e.target.tagName, e.target.textContent.trim().slice(0, 30));
 }, true);   // true = capture phase, sees the click BEFORE it reaches the target
+            document.addEventListener('click', function(e) {
+    const tabLink = e.target.closest('.tab-link');
+    console.log('Clicked element:', e.target.tagName, '| Closest .tab-link:', tabLink ? tabLink.getAttribute('data-tab') : 'NONE');
+}, true);
 
     document.querySelectorAll('.tab-content').forEach(tab => {
         tab.classList.remove('active');
