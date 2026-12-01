@@ -2151,6 +2151,7 @@
         // ==================== TAB NAVIGATION ====================
         
         document.addEventListener('click', function(e) {
+         console.log('DOC CLICK — target:', e.target.tagName, '| tab-link:', e.target.closest('.tab-link')?.getAttribute('data-tab'));
     const link = e.target.closest('.tab-link');
     if (!link) return;
     e.preventDefault();
