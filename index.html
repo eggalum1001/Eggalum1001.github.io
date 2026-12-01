@@ -2156,6 +2156,10 @@
     if (!link) return;
     e.preventDefault();
     const tabId = link.getAttribute('data-tab');
+            
+            document.addEventListener('click', function(e) {
+    console.log('CLICK REACHED DOCUMENT:', e.target.tagName, e.target.textContent.trim().slice(0, 30));
+}, true);   // true = capture phase, sees the click BEFORE it reaches the target
 
     document.querySelectorAll('.tab-content').forEach(tab => {
         tab.classList.remove('active');
