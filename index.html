@@ -1335,6 +1335,34 @@
             <i class="fas fa-times"></i>
         </button>
     </div>
+    <!-- Rating Modal -->
+<div id="ratingModal" class="modal">
+    <div class="modal-content">
+        <span class="close-rating-modal" style="position: absolute; top: 15px; right: 15px; font-size: 1.5rem; cursor: pointer; color: var(--gray);">&times;</span>
+        <h2 style="text-align: center; color: var(--primary); margin-bottom: 10px;">
+            <i class="fas fa-star"></i> Rate Your Worker
+        </h2>
+        <p id="ratingIntro" style="text-align: center; color: var(--gray); margin-bottom: 25px;"></p>
+
+        <div id="ratingStars" style="display: flex; justify-content: center; gap: 12px; margin-bottom: 20px; font-size: 2.5rem; cursor: pointer;">
+            <i class="far fa-star" data-rating="1" style="color: #ddd; transition: color 0.15s;"></i>
+            <i class="far fa-star" data-rating="2" style="color: #ddd; transition: color 0.15s;"></i>
+            <i class="far fa-star" data-rating="3" style="color: #ddd; transition: color 0.15s;"></i>
+            <i class="far fa-star" data-rating="4" style="color: #ddd; transition: color 0.15s;"></i>
+            <i class="far fa-star" data-rating="5" style="color: #ddd; transition: color 0.15s;"></i>
+        </div>
+
+        <div class="form-group">
+            <label for="ratingComment">Comment (optional)</label>
+            <textarea id="ratingComment" class="form-control" rows="3" placeholder="How did it go?"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+            <button type="button" class="btn btn-outline" id="ratingSkipBtn">Skip</button>
+            <button type="button" class="btn btn-primary" id="ratingSubmitBtn" disabled>Submit Rating</button>
+        </div>
+    </div>
+</div>
     <!-- Cancellation Modal -->
 <div id="cancelJobModal" class="modal">
     <div class="modal-content">
@@ -3063,6 +3091,135 @@ cancelJobForm.addEventListener('submit', async function(e) {
         displayMyHistory();
     }
 });
+        // ==================== RATING FLOW ====================
+
+const ratingModal = document.getElementById('ratingModal');
+const ratingStars = document.getElementById('ratingStars');
+const ratingComment = document.getElementById('ratingComment');
+const ratingIntro = document.getElementById('ratingIntro');
+const ratingSubmitBtn = document.getElementById('ratingSubmitBtn');
+const ratingSkipBtn = document.getElementById('ratingSkipBtn');
+
+let ratingJob = null;           // { id, title, worker_id, worker_name }
+let selectedRating = 0;
+
+function setStars(value) {
+    selectedRating = value;
+    ratingStars.querySelectorAll('i').forEach(star => {
+        const n = Number(star.getAttribute('data-rating'));
+        if (n <= value) {
+            star.className = 'fas fa-star';
+            star.style.color = '#ffc107';
+        } else {
+            star.className = 'far fa-star';
+            star.style.color = '#ddd';
+        }
+    });
+    ratingSubmitBtn.disabled = value === 0;
+}
+
+// Hover preview
+ratingStars.querySelectorAll('i').forEach(star => {
+    star.addEventListener('mouseenter', function() {
+        const n = Number(this.getAttribute('data-rating'));
+        ratingStars.querySelectorAll('i').forEach(s => {
+            const sn = Number(s.getAttribute('data-rating'));
+            if (sn <= n) {
+                s.className = 'fas fa-star';
+                s.style.color = '#ffc107';
+            } else {
+                s.className = 'far fa-star';
+                s.style.color = '#ddd';
+            }
+        });
+    });
+    star.addEventListener('click', function() {
+        const n = Number(this.getAttribute('data-rating'));
+        setStars(n);
+    });
+});
+
+ratingStars.addEventListener('mouseleave', function() {
+    setStars(selectedRating);
+});
+
+function openRatingModal(job, worker) {
+    ratingJob = {
+        id: job.id,
+        title: job.title,
+        worker_id: job.assigned_worker?.user_id || null,
+        worker_name: job.assigned_worker?.name || 'the worker'
+    };
+    selectedRating = 0;
+    setStars(0);
+    ratingComment.value = '';
+    ratingIntro.textContent = `How was your experience with ${ratingJob.worker_name} on "${job.title}"?`;
+    ratingModal.style.display = 'block';
+}
+
+function closeRatingModal() {
+    ratingModal.style.display = 'none';
+    ratingJob = null;
+    selectedRating = 0;
+}
+
+ratingSkipBtn.addEventListener('click', async function() {
+    if (!ratingJob) return;
+    const jobId = ratingJob.id;
+    closeRatingModal();
+    await finalizeJobCompletion(jobId);
+});
+
+ratingSubmitBtn.addEventListener('click', async function() {
+    if (!ratingJob || selectedRating === 0) return;
+
+    ratingSubmitBtn.disabled = true;
+    ratingSubmitBtn.textContent = 'Saving...';
+
+    const { error } = await db.from('reviews').insert([{
+        job_id: ratingJob.id,
+        client_id: currentUser.id,
+        worker_id: ratingJob.worker_id,
+        rating: selectedRating,
+        comment: ratingComment.value.trim() || null
+    }]);
+
+    ratingSubmitBtn.disabled = false;
+    ratingSubmitBtn.textContent = 'Submit Rating';
+
+    if (error) {
+        console.error('Review insert error:', error);
+        showNotification('Could not save review: ' + error.message);
+        return;
+    }
+
+    const jobId = ratingJob.id;
+    closeRatingModal();
+    await finalizeJobCompletion(jobId);
+    showNotification('Rating submitted. Thank you!');
+});
+
+document.querySelector('.close-rating-modal').addEventListener('click', closeRatingModal);
+window.addEventListener('click', function(e) {
+    if (e.target === ratingModal) closeRatingModal();
+});
+
+// Helper: called by both skip and submit
+async function finalizeJobCompletion(jobId) {
+    const { error } = await db
+        .from('jobs')
+        .update({ status: 'completed' })
+        .eq('id', Number(jobId));
+
+    if (error) {
+        console.error('Complete error:', error);
+        showNotification('Could not complete job: ' + error.message);
+        return;
+    }
+
+    displayJobs();
+    showNotification('Job marked as completed.');
+}
 
         // ==================== VERIFY WORKER ====================
         
@@ -3807,24 +3964,17 @@ console.log('Deleted rows:', deletedRows, 'Error:', error);
     displayJobs();
         }
 
-        async function completeJob(jobId) {
-    const { error } = await db
-        .from('jobs')
-        .update({ status: 'completed' })
-        .eq('id', jobId);
-
-    if (error) {
-        console.error('Update error:', error);
-        showNotification('Could not complete job. Please try again.');
+        function completeJob(jobId) {
+    const job = (window._cachedJobs || []).find(j => j.id == jobId);
+    if (!job) {
+        showNotification('Could not find job details.');
         return;
     }
-
-        displayJobs();
-    if (document.getElementById('worker-dashboard').classList.contains('active')) {
-        displayMyAssignments();
-        displayMyHistory();
+    if (!job.assigned_worker || !job.assigned_worker.user_id) {
+        showNotification('No worker assigned to this job.');
+        return;
     }
-    showNotification('Job marked as completed.');
+    openRatingModal(job, job.assigned_worker);
         }
         
 
