@@ -3334,6 +3334,7 @@ const codeMap = {};
     }
 
     jobsList.innerHTML = '';
+    window._cachedJobs = jobs;
 
     jobs.forEach(job => {
         const timePassed = calculateTimePassed(job.posted_at);
