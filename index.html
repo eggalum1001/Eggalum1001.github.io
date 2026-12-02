@@ -3727,6 +3727,15 @@ const { data: myRatingRow } = await db
 const myRatingDisplay = myRatingRow && myRatingRow.review_count > 0
     ? `⭐ ${myRatingRow.avg_rating} (${myRatingRow.review_count} review${myRatingRow.review_count === 1 ? '' : 's'})`
     : 'New worker';
+            // Fetch per-job ratings
+const jobIds = (jobs || []).map(j => j.id);
+const { data: reviews } = await db
+    .from('reviews')
+    .select('job_id, rating, comment')
+    .in('job_id', jobIds);
+
+const reviewMap = {};
+(reviews || []).forEach(r => { reviewMap[r.job_id] = r; });
 
     if (!jobs || jobs.length === 0) {
         container.innerHTML = `
@@ -3781,6 +3790,14 @@ const myRatingDisplay = myRatingRow && myRatingRow.review_count > 0
     <i class="fas fa-clock"></i>
     <span>Posted ${timePassed}</span>
 </div>
+${reviewMap[job.id] ? `
+<div style="background: #fff8e1; border-left: 4px solid #ffc107; padding: 12px; border-radius: 6px; margin-top: 12px;">
+    <p style="font-weight: 600; color: #856404; margin-bottom: 6px;">
+        <i class="fas fa-star" style="color: #ffc107;"></i> Rated ${reviewMap[job.id].rating}/5
+    </p>
+    ${reviewMap[job.id].comment ? `<p style="font-size: 0.9rem; color: var(--dark); font-style: italic;">"${reviewMap[job.id].comment}"</p>` : ''}
+</div>
+` : ''}
 ${contactMap[job.id] ? `
 <div style="background: #e7f3ff; border-left: 4px solid var(--primary); padding: 15px; border-radius: 6px; margin: 15px 0;">
     <h4 style="color: var(--primary); margin-bottom: 10px; font-size: 0.95rem;">
