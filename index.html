@@ -3339,6 +3339,21 @@ const { data: codes, error: codesError } = await db
 const codeMap = {};
 (codes || []).forEach(c => { codeMap[c.job_id] = c.code; });
     
+    // Fetch ratings for all assigned workers on this client's jobs
+const workerIds = (jobs || [])
+    .filter(j => j.assigned_worker && j.assigned_worker.user_id)
+    .map(j => j.assigned_worker.user_id);
+
+let workerRatingMap = {};
+if (workerIds.length > 0) {
+    const { data: ratings } = await db
+        .from('worker_ratings')
+        .select('worker_id, avg_rating, review_count')
+        .in('worker_id', workerIds);
+
+    (ratings || []).forEach(r => { workerRatingMap[r.worker_id] = r; });
+}
+    
 
     if (!jobs || jobs.length === 0) {
         jobsList.innerHTML = `
@@ -3361,17 +3376,23 @@ const codeMap = {};
         jobCard.className = 'job-card';
 
         let workerSection = '';
-        if (job.assigned_worker) {
-            workerSection = `
-                <div class="assigned-worker">
-                    <div class="assigned-worker-img" style="background-image: url('${job.assigned_worker.photo}');"></div>
-                    <div class="assigned-worker-info">
-                        <h4>${job.assigned_worker.name}</h4>
-                        <p>${job.assigned_worker.specialty} • ${job.assigned_worker.phone}</p>
-                    </div>
-                </div>
-            `;
-        }
+if (job.assigned_worker) {
+    const workerRating = workerRatingMap[job.assigned_worker.user_id];
+    const ratingText = workerRating && workerRating.review_count > 0
+        ? `⭐ ${workerRating.avg_rating} (${workerRating.review_count} review${workerRating.review_count === 1 ? '' : 's'})`
+        : 'New worker';
+
+    workerSection = `
+        <div class="assigned-worker">
+            <div class="assigned-worker-img" style="background-image: url('${job.assigned_worker.photo}');"></div>
+            <div class="assigned-worker-info">
+                <h4>${job.assigned_worker.name}</h4>
+                <p>${job.assigned_worker.specialty} • ${job.assigned_worker.phone}</p>
+                <p style="font-size: 0.85rem; color: var(--primary); font-weight: 600; margin-top: 4px;">${ratingText}</p>
+            </div>
+        </div>
+    `;
+}
 
         let waitlistSection = '';
         if (job.status === 'waitlisted' && job.wait_time) {
