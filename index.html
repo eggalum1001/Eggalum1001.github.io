@@ -3338,20 +3338,6 @@ const { data: codes, error: codesError } = await db
 
 const codeMap = {};
 (codes || []).forEach(c => { codeMap[c.job_id] = c.code; });
-    // Fetch ratings for all assigned workers on this client's jobs
-const workerIds = (jobs || [])
-    .filter(j => j.assigned_worker && j.assigned_worker.user_id)
-    .map(j => j.assigned_worker.user_id);
-
-let workerRatingMap = {};
-if (workerIds.length > 0) {
-    const { data: ratings } = await db
-        .from('worker_ratings')
-        .select('worker_id, avg_rating, review_count')
-        .in('worker_id', workerIds);
-
-    (ratings || []).forEach(r => { workerRatingMap[r.worker_id] = r; });
-}
     
 
     if (!jobs || jobs.length === 0) {
@@ -3375,23 +3361,17 @@ if (workerIds.length > 0) {
         jobCard.className = 'job-card';
 
         let workerSection = '';
-if (job.assigned_worker) {
-    const workerRating = workerRatingMap[job.assigned_worker.user_id];
-    const ratingText = workerRating && workerRating.review_count > 0
-        ? `⭐ ${workerRating.avg_rating} (${workerRating.review_count} review${workerRating.review_count === 1 ? '' : 's'})`
-        : 'New worker';
-
-    workerSection = `
-        <div class="assigned-worker">
-            <div class="assigned-worker-img" style="background-image: url('${job.assigned_worker.photo}');"></div>
-            <div class="assigned-worker-info">
-                <h4>${job.assigned_worker.name}</h4>
-                <p>${job.assigned_worker.specialty} • ${job.assigned_worker.phone}</p>
-                <p style="font-size: 0.85rem; color: var(--primary); font-weight: 600; margin-top: 4px;">${ratingText}</p>
-            </div>
-        </div>
-    `;
-}
+        if (job.assigned_worker) {
+            workerSection = `
+                <div class="assigned-worker">
+                    <div class="assigned-worker-img" style="background-image: url('${job.assigned_worker.photo}');"></div>
+                    <div class="assigned-worker-info">
+                        <h4>${job.assigned_worker.name}</h4>
+                        <p>${job.assigned_worker.specialty} • ${job.assigned_worker.phone}</p>
+                    </div>
+                </div>
+            `;
+        }
 
         let waitlistSection = '';
         if (job.status === 'waitlisted' && job.wait_time) {
@@ -3736,25 +3716,6 @@ if (contactsError) console.error('Contacts fetch error:', contactsError);
 
 const contactMap = {};
 (contacts || []).forEach(c => { contactMap[c.job_id] = c; });
-            // Fetch worker's own average rating
-const { data: myRatingRow } = await db
-    .from('worker_ratings')
-    .select('avg_rating, review_count')
-    .eq('worker_id', currentUser.id)
-    .maybeSingle();
-
-const myRatingDisplay = myRatingRow && myRatingRow.review_count > 0
-    ? `⭐ ${myRatingRow.avg_rating} (${myRatingRow.review_count} review${myRatingRow.review_count === 1 ? '' : 's'})`
-    : 'New worker';
-            // Fetch per-job ratings
-const jobIds = (jobs || []).map(j => j.id);
-const { data: reviews } = await db
-    .from('reviews')
-    .select('job_id, rating, comment')
-    .in('job_id', jobIds);
-
-const reviewMap = {};
-(reviews || []).forEach(r => { reviewMap[r.job_id] = r; });
 
     if (!jobs || jobs.length === 0) {
         container.innerHTML = `
@@ -3777,9 +3738,6 @@ const reviewMap = {};
                 <div class="job-title">${job.title}</div>
                 <div class="job-status ${job.status}">Accepted</div>
             </div>
-            <div style="font-size: 0.9rem; color: var(--gray); margin-bottom: 12px;">
-    Your rating: <strong>${myRatingDisplay}</strong>
-</div>
             <div class="job-details">
                 <div class="job-detail">
                     <i class="fas fa-tag"></i>
@@ -3912,14 +3870,6 @@ document.querySelectorAll('.worker-cancel-job').forEach(btn => {
                 <i class="fas fa-clock"></i>
                 <span>Posted ${timePassed}</span>
             </div>
-            ${reviewMap[job.id] ? `
-<div style="background: #fff8e1; border-left: 4px solid #ffc107; padding: 12px; border-radius: 6px; margin-top: 12px;">
-    <p style="font-weight: 600; color: #856404; margin-bottom: 6px;">
-        <i class="fas fa-star" style="color: #ffc107;"></i> Rated ${reviewMap[job.id].rating}/5
-    </p>
-    ${reviewMap[job.id].comment ? `<p style="font-size: 0.9rem; color: var(--dark); font-style: italic;">"${reviewMap[job.id].comment}"</p>` : ''}
-</div>
-` : ''}
         `;
         container.appendChild(card);
     });
