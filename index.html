@@ -3716,6 +3716,16 @@ if (contactsError) console.error('Contacts fetch error:', contactsError);
 
 const contactMap = {};
 (contacts || []).forEach(c => { contactMap[c.job_id] = c; });
+            // Fetch worker's own average rating
+const { data: myRatingRow } = await db
+    .from('worker_ratings')
+    .select('avg_rating, review_count')
+    .eq('worker_id', currentUser.id)
+    .maybeSingle();
+
+const myRatingDisplay = myRatingRow && myRatingRow.review_count > 0
+    ? `⭐ ${myRatingRow.avg_rating} (${myRatingRow.review_count} review${myRatingRow.review_count === 1 ? '' : 's'})`
+    : 'New worker';
 
     if (!jobs || jobs.length === 0) {
         container.innerHTML = `
@@ -3738,6 +3748,9 @@ const contactMap = {};
                 <div class="job-title">${job.title}</div>
                 <div class="job-status ${job.status}">Accepted</div>
             </div>
+            <div style="font-size: 0.9rem; color: var(--gray); margin-bottom: 12px;">
+    Your rating: <strong>${myRatingDisplay}</strong>
+</div>
             <div class="job-details">
                 <div class="job-detail">
                     <i class="fas fa-tag"></i>
