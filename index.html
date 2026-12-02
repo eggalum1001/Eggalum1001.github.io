@@ -3176,8 +3176,25 @@ ratingSubmitBtn.addEventListener('click', async function() {
     ratingSubmitBtn.disabled = true;
     ratingSubmitBtn.textContent = 'Saving...';
 
-    const { error } = await db.from('reviews').insert([{
-        job_id: ratingJob.id,
+    const jobId = ratingJob.id;
+
+    // 1. Mark the job completed FIRST (so the INSERT policy sees status='completed')
+    const { error: completeError } = await db
+        .from('jobs')
+        .update({ status: 'completed' })
+        .eq('id', Number(jobId));
+
+    if (completeError) {
+        console.error('Complete error:', completeError);
+        showNotification('Could not complete job: ' + completeError.message);
+        ratingSubmitBtn.disabled = false;
+        ratingSubmitBtn.textContent = 'Submit Rating';
+        return;
+    }
+
+    // 2. THEN insert the review
+    const { error: reviewError } = await db.from('reviews').insert([{
+        job_id: jobId,
         client_id: currentUser.id,
         worker_id: ratingJob.worker_id,
         rating: selectedRating,
@@ -3187,15 +3204,16 @@ ratingSubmitBtn.addEventListener('click', async function() {
     ratingSubmitBtn.disabled = false;
     ratingSubmitBtn.textContent = 'Submit Rating';
 
-    if (error) {
-        console.error('Review insert error:', error);
-        showNotification('Could not save review: ' + error.message);
+    if (reviewError) {
+        console.error('Review insert error:', reviewError);
+        showNotification('Job completed, but could not save review: ' + reviewError.message);
+        closeRatingModal();
+        displayJobs();
         return;
     }
 
-    const jobId = ratingJob.id;
     closeRatingModal();
-    await finalizeJobCompletion(jobId);
+    displayJobs();
     showNotification('Rating submitted. Thank you!');
 });
 
