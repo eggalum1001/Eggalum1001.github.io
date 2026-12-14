@@ -4134,6 +4134,35 @@ memberForm.addEventListener('submit', async function(e) {
         showNotification('You can only select a maximum of 2 services.');
         return;
     }
+    let photoUrl = null;
+let certUrls = [];
+
+const photoFile = document.getElementById('profilePicture').files[0];
+if (photoFile) {
+    const path = `${currentUser.id}/${Date.now()}-${photoFile.name}`;
+    const { error } = await db.storage.from('worker-photos').upload(path, photoFile);
+    if (error) {
+        console.error('Photo upload error:', error);
+        showNotification('Could not upload profile photo: ' + error.message);
+        return;
+    }
+    // Store the path, not a URL — we'll generate signed URLs when displaying
+    photoUrl = path;
+}
+
+const certFiles = document.getElementById('certificationFiles').files;
+if (certFiles && certFiles.length > 0) {
+    for (const file of certFiles) {
+        const path = `${currentUser.id}/${Date.now()}-${file.name}`;
+        const { error } = await db.storage.from('worker-certifications').upload(path, file);
+        if (error) {
+            console.error('Cert upload error:', error);
+            showNotification('Could not upload certification: ' + error.message);
+            return;
+        }
+        certUrls.push(path);
+    }
+}
 
     const { error } = await db.from('workers').insert([{
         user_id: currentUser.id,
@@ -4143,6 +4172,8 @@ memberForm.addEventListener('submit', async function(e) {
         id_number: document.getElementById('idNumber').value.trim() || null,
         services: selectedServices,
         experience_years: Number(document.getElementById('experience').value) || 0,
+        profile_photo_url: photoUrl,
+        certification_urls: certUrls
         agreed_to_terms: document.getElementById('agreeTerms').checked
     }]);
 
