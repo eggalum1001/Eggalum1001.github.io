@@ -4165,15 +4165,17 @@ if (certFiles && certFiles.length > 0) {
 }
 
     const { error } = await db.from('workers').insert([{
-        user_id: currentUser.id,
-        full_name: document.getElementById('fullName').value.trim(),
-        phone: document.getElementById('phone').value.trim(),
-        trn: document.getElementById('trn').value.trim() || null,
-        id_number: document.getElementById('idNumber').value.trim() || null,
-        services: selectedServices,
-        experience_years: Number(document.getElementById('experience').value) || 0,
-        agreed_to_terms: document.getElementById('agreeTerms').checked
-    }]);
+    user_id: currentUser.id,
+    full_name: document.getElementById('fullName').value.trim(),
+    phone: document.getElementById('phone').value.trim(),
+    trn: document.getElementById('trn').value.trim() || null,
+    id_number: document.getElementById('idNumber').value.trim() || null,
+    services: selectedServices,
+    experience_years: Number(document.getElementById('experience').value) || 0,
+    agreed_to_terms: document.getElementById('agreeTerms').checked,
+    profile_photo_url: photoPath,
+    certification_urls: certPaths
+}]);
 
     if (error) {
         console.error('Worker application error:', error);
