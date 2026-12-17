@@ -4166,8 +4166,6 @@ if (certFiles && certFiles.length > 0) {
 
     const { error } = await db.from('workers').insert([{
         user_id: currentUser.id,
-        profile_photo_url: photoUrl,
-certification_urls: certUrls
         full_name: document.getElementById('fullName').value.trim(),
         phone: document.getElementById('phone').value.trim(),
         trn: document.getElementById('trn').value.trim() || null,
