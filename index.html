@@ -1323,18 +1323,19 @@
     </header>
 
     <!-- Notification -->
-    <div class="notification">
-        <div class="notification-icon">
-            <i class="fas fa-bell"></i>
-        </div>
-        <div class="notification-content">
-            <h4>New Job Available</h4>
-            <p>A client needs an electrician within 5 miles of your location.</p>
-        </div>
-        <button class="notification-close">
-            <i class="fas fa-times"></i>
-        </button>
+    <!-- Notification -->
+<div class="notification">
+    <div class="notification-icon">
+        <i class="fas fa-bell"></i>
     </div>
+    <div class="notification-content">
+        <h4 id="notificationTitle"></h4>
+        <p id="notificationBody"></p>
+    </div>
+    <button class="notification-close">
+        <i class="fas fa-times"></i>
+    </button>
+</div>
     <!-- Rating Modal -->
 <div id="ratingModal" class="modal">
     <div class="modal-content">
@@ -4112,16 +4113,19 @@ console.log('Deleted rows:', deletedRows, 'Error:', error);
 
         // ==================== NOTIFICATIONS ====================
         
-        function showNotification(message) {
-            const notification = document.querySelector('.notification');
-            const notificationContent = notification.querySelector('.notification-content p');
-            
-            notificationContent.textContent = message;
-            notification.classList.add('show');
-            
-            setTimeout(() => {
-                notification.classList.remove('show');
-            }, 5000);
+        function showNotification(message, title) {
+    const notification = document.querySelector('.notification');
+    const titleEl = document.getElementById('notificationTitle');
+    const bodyEl = document.getElementById('notificationBody');
+
+    titleEl.textContent = title || 'Outfix';
+    bodyEl.textContent = message;
+
+    notification.classList.add('show');
+
+    setTimeout(() => {
+        notification.classList.remove('show');
+    }, 5000);
         }
 
         document.querySelector('.notification-close').addEventListener('click', function() {
