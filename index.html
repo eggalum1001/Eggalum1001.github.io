@@ -2013,7 +2013,7 @@
                             <option value="tiler">Tiler</option>
                             <option value="cleaner">Cleaner</option>
                         </select>
-                        <small>Hold Ctrl/Cmd to select. Maximum 2 services allowed.</small>
+                        <small>Hold Ctrl/Cmd to select. Maximum 3 services allowed.</small>
                     </div>
                     <div id="certificationSection" class="certification-requirements">
                         <h4><i class="fas fa-exclamation-circle"></i> Certification Required</h4>
@@ -4151,8 +4151,8 @@ console.log('Deleted rows:', deletedRows, 'Error:', error);
         servicesSelect.addEventListener('change', function() {
             const selectedOptions = Array.from(this.selectedOptions).map(option => option.value);
             
-            if (selectedOptions.length > 2) {
-                showNotification('You can only select a maximum of 2 services.');
+            if (selectedOptions.length > 3) {
+                showNotification('You can only select a maximum of 3 services.');
                 this.options[this.selectedIndex].selected = false;
                 return;
             }
@@ -4206,8 +4206,8 @@ memberForm.addEventListener('submit', async function(e) {
         return;
     }
 
-    if (selectedServices.length > 2) {
-        showNotification('You can only select a maximum of 2 services.');
+    if (selectedServices.length > 3) {
+        showNotification('You can only select a maximum of 3 services.');
         return;
     }
     let photoUrl = null;
