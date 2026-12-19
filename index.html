@@ -2690,15 +2690,76 @@ Let me ask a few quick questions.`;
         });
 
         gpsLocationOption.addEventListener('click', function() {
-            gpsLocationOption.classList.add('active');
-            manualLocationOption.classList.remove('active');
-            jobLocation.placeholder = 'Getting your location...';
-            
-            setTimeout(() => {
-                jobLocation.value = '123 Main St, Anytown, USA';
+    gpsLocationOption.classList.add('active');
+    manualLocationOption.classList.remove('active');
+    jobLocation.placeholder = 'Getting your location...';
+    jobLocation.value = '';
+
+    if (!navigator.geolocation) {
+        showNotification('GPS is not supported on this device.');
+        manualLocationOption.click();
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        async function(position) {
+            const { latitude, longitude } = position.coords;
+
+            try {
+                // Reverse-geocode with OpenStreetMap Nominatim (free, no API key)
+                const res = await fetch(
+                    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,
+                    {
+                        headers: {
+                            // Nominatim requires a descriptive User-Agent
+                            'Accept': 'application/json'
+                        }
+                    }
+                );
+
+                if (!res.ok) throw new Error('Geocoding service returned ' + res.status);
+
+                const data = await res.json();
+                const addr = data.address || {};
+
+                // Build a readable address — works for most countries
+                const parts = [
+                    addr.house_number,
+                    addr.road,
+                    addr.suburb || addr.neighbourhood,
+                    addr.city || addr.town || addr.village || addr.county,
+                    addr.country
+                ].filter(Boolean);
+
+                const formatted = parts.length > 0
+                    ? parts.join(', ')
+                    : data.display_name || `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+
+                jobLocation.value = formatted;
                 showNotification('Location retrieved successfully!');
-            }, 1500);
-        });
+            } catch (err) {
+                console.error('Reverse geocoding error:', err);
+                // Fallback to raw coordinates so the user isn't blocked
+                jobLocation.value = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+                showNotification('Could not get address — using GPS coordinates instead.');
+            }
+        },
+        function(error) {
+            console.error('Geolocation error:', error);
+            let msg = 'Could not get your location.';
+            if (error.code === 1) msg = 'Location access denied. Please enable it in your browser settings.';
+            else if (error.code === 2) msg = 'Location unavailable. Try again or enter manually.';
+            else if (error.code === 3) msg = 'Location request timed out. Please try again.';
+            showNotification(msg);
+            manualLocationOption.click();
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+        }
+    );
+});
         // Date options
 const asapOption = document.getElementById('asapOption');
 const specificDateOption = document.getElementById('specificDateOption');
