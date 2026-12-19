@@ -4163,6 +4163,39 @@ if (certFiles && certFiles.length > 0) {
         certUrls.push(path);
     }
 }
+    // Upload profile photo (if provided)
+let photoPath = null;
+const photoFile = document.getElementById('profilePicture').files[0];
+if (photoFile) {
+    const path = `${currentUser.id}/${Date.now()}-${photoFile.name}`;
+    const { error: photoError } = await db.storage
+        .from('worker-photos')
+        .upload(path, photoFile);
+    if (photoError) {
+        console.error('Photo upload error:', photoError);
+        showNotification('Could not upload profile photo: ' + photoError.message);
+        return;
+    }
+    photoPath = path;
+}
+
+// Upload certification documents (if provided)
+let certPaths = [];
+const certFiles = document.getElementById('certificationFiles').files;
+if (certFiles && certFiles.length > 0) {
+    for (const file of certFiles) {
+        const path = `${currentUser.id}/${Date.now()}-${file.name}`;
+        const { error: certError } = await db.storage
+            .from('worker-certifications')
+            .upload(path, file);
+        if (certError) {
+            console.error('Cert upload error:', certError);
+            showNotification('Could not upload certification: ' + certError.message);
+            return;
+        }
+        certPaths.push(path);
+    }
+}
 
     const { error } = await db.from('workers').insert([{
     user_id: currentUser.id,
@@ -4173,8 +4206,8 @@ if (certFiles && certFiles.length > 0) {
     services: selectedServices,
     experience_years: Number(document.getElementById('experience').value) || 0,
     agreed_to_terms: document.getElementById('agreeTerms').checked,
-    profile_photo_url: photoPath,
-    certification_urls: certPaths
+    profile_photo_url: photoUrl,
+certification_urls: certUrls
 }]);
 
     if (error) {
