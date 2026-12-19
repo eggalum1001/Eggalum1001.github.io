@@ -1307,8 +1307,7 @@
                     <li><a href="#" class="tab-link" data-tab="jobs">My Jobs</a></li>
                     <li><a href="#" class="tab-link" data-tab="verify">Verify Worker</a></li>
                     <li id="workerDashboardNavItem" style="display: none;">
-        
-    <a href="#" class="tab-link" data-tab="worker-dashboard">Worker Dashboard</a>
+        <a href="#" class="tab-link" data-tab="worker-dashboard">Worker Dashboard</a>
                     </li>
                 </ul>
                 <div class="auth-buttons">
@@ -4386,40 +4385,45 @@ let currentUser = null;
 function updateAuthUI(user) {
     currentUser = user;
 
+    const dashNav = document.getElementById('workerDashboardNavItem');
+    const profileNav = document.getElementById('workerProfileNavItem');
+
     if (user) {
         loginBtn.style.display = 'none';
         signupBtn.style.display = 'none';
         logoutBtn.style.display = 'inline-block';
         subscribeToJobUpdates();
-        // Show worker dashboard nav only for approved workers
-(async () => {
-    const { data: profile } = await db
-        .from('workers')
-        .select('verification_status')
-        .eq('user_id', user.id)
-        .maybeSingle();
 
-    const navItem = document.getElementById('workerDashboardNavItem');
-    if (navItem) {
-        navItem.style.display = (profile && profile.verification_status === 'approved')
-            ? 'list-item'
-            : 'none';
-    }
-})();
+        // Hide both worker items until we confirm they're an approved worker
+        if (dashNav) dashNav.style.display = 'none';
+        if (profileNav) profileNav.style.display = 'none';
+
+        // Show both only for approved workers
+        (async () => {
+            const { data: profile } = await db
+                .from('workers')
+                .select('verification_status')
+                .eq('user_id', user.id)
+                .maybeSingle();
+
+            if (profile && profile.verification_status === 'approved') {
+                if (dashNav) dashNav.style.display = 'list-item';
+                if (profileNav) profileNav.style.display = 'list-item';
+            }
+        })();
     } else {
         loginBtn.style.display = '';
         signupBtn.style.display = '';
         logoutBtn.style.display = 'none';
-        const navItem = document.getElementById('workerDashboardNavItem');
-if (navItem) navItem.style.display = 'none';
         unsubscribeFromJobUpdates();
-        
 
-        // Clear protected content
         ['availableJobsList', 'myAssignmentsList', 'myHistoryList', 'jobsList'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.innerHTML = '';
         });
+
+        if (dashNav) dashNav.style.display = 'none';
+        if (profileNav) profileNav.style.display = 'none';
     }
 }
 
