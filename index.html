@@ -4018,47 +4018,6 @@ const reviewMap = {};
             if (diffHrs < 24) return `${diffHrs} hour(s) ago`;
             return `${diffDays} day(s) ago`;
         }
-
-        async function cancelJob(jobId) {
-    if (!confirm('Are you sure you want to cancel this job?')) return;
-
-    const { data: deletedRows, error } = await db
-    .from('jobs')
-    .delete()
-    .eq('id', Number(jobId))
-    .select();
-
-console.log('Deleted rows:', deletedRows, 'Error:', error);
-
-    if (error) {
-        console.error('Delete error:', error);
-        showNotification('Could not cancel job. Please try again.');
-        return;
-    }
-
-    if (jobSearchTimers[jobId]) {
-        clearInterval(jobSearchTimers[jobId]);
-        delete jobSearchTimers[jobId];
-    }
-
-    displayJobs();
-    showNotification('Job cancelled successfully');
-        }
-
-        function removeFromWaitlist(jobId) {
-            if (confirm('Remove this job from the waitlist?')) {
-                let jobs = JSON.parse(localStorage.getItem('outfixJobs')) || [];
-                jobs = jobs.filter(job => job.id != jobId);
-                localStorage.setItem('outfixJobs', JSON.stringify(jobs));
-                
-                let waitlistItems = JSON.parse(localStorage.getItem('outfixWaitlist')) || [];
-                waitlistItems = waitlistItems.filter(item => item.jobId != jobId);
-                localStorage.setItem('outfixWaitlist', JSON.stringify(waitlistItems));
-                
-                displayJobs();
-                showNotification('Removed from waitlist');
-            }
-        }
         // ==================== WORKER PROFILE ====================
 
 async function loadWorkerProfile() {
@@ -4108,6 +4067,48 @@ async function loadWorkerProfile() {
 
     messageEl.innerHTML = '';
 }
+
+        async function cancelJob(jobId) {
+    if (!confirm('Are you sure you want to cancel this job?')) return;
+
+    const { data: deletedRows, error } = await db
+    .from('jobs')
+    .delete()
+    .eq('id', Number(jobId))
+    .select();
+
+console.log('Deleted rows:', deletedRows, 'Error:', error);
+
+    if (error) {
+        console.error('Delete error:', error);
+        showNotification('Could not cancel job. Please try again.');
+        return;
+    }
+
+    if (jobSearchTimers[jobId]) {
+        clearInterval(jobSearchTimers[jobId]);
+        delete jobSearchTimers[jobId];
+    }
+
+    displayJobs();
+    showNotification('Job cancelled successfully');
+        }
+
+        function removeFromWaitlist(jobId) {
+            if (confirm('Remove this job from the waitlist?')) {
+                let jobs = JSON.parse(localStorage.getItem('outfixJobs')) || [];
+                jobs = jobs.filter(job => job.id != jobId);
+                localStorage.setItem('outfixJobs', JSON.stringify(jobs));
+                
+                let waitlistItems = JSON.parse(localStorage.getItem('outfixWaitlist')) || [];
+                waitlistItems = waitlistItems.filter(item => item.jobId != jobId);
+                localStorage.setItem('outfixWaitlist', JSON.stringify(waitlistItems));
+                
+                displayJobs();
+                showNotification('Removed from waitlist');
+            }
+        }
+    
         async function relistJob(jobId) {
     if (!confirm('Relist this job? A new job will be posted with the same details and a fresh verification code.')) return;
 
