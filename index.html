@@ -2217,6 +2217,9 @@
         displayMyAssignments();
         displayMyHistory();
     }
+            if (tabId === 'worker-profile') {
+    loadWorkerProfile();
+            }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
 });
@@ -4056,6 +4059,55 @@ console.log('Deleted rows:', deletedRows, 'Error:', error);
                 showNotification('Removed from waitlist');
             }
         }
+        // ==================== WORKER PROFILE ====================
+
+async function loadWorkerProfile() {
+    const messageEl = document.getElementById('profileMessage');
+    messageEl.innerHTML = '<p style="color: var(--gray);">Loading...</p>';
+
+    const { data: profile, error } = await db
+        .from('workers')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .maybeSingle();
+
+    if (error || !profile) {
+        console.error('Profile load error:', error);
+        messageEl.innerHTML = '<p style="color: var(--danger);">Could not load your profile.</p>';
+        return;
+    }
+
+    document.getElementById('profileFullName').value = profile.full_name || '';
+    document.getElementById('profilePhone').value = profile.phone || '';
+    document.getElementById('profileBio').value = profile.bio || '';
+    document.getElementById('profileExperience').value = profile.experience_years || 0;
+
+    const servicesSelect = document.getElementById('profileServices');
+    Array.from(servicesSelect.options).forEach(opt => {
+        opt.selected = (profile.services || []).includes(opt.value);
+    });
+
+    const statusEl = document.getElementById('profileVerificationStatus');
+    statusEl.textContent = profile.verification_status;
+    statusEl.style.color = profile.verification_status === 'approved' ? 'var(--success)'
+        : profile.verification_status === 'rejected' ? 'var(--danger)'
+        : 'var(--warning)';
+
+    const photoPreview = document.getElementById('profilePhotoPreview');
+    if (profile.profile_photo_url) {
+        const { data: signed } = await db.storage
+            .from('worker-photos')
+            .createSignedUrl(profile.profile_photo_url, 3600);
+        if (signed?.signedUrl) {
+            photoPreview.style.backgroundImage = `url('${signed.signedUrl}')`;
+        }
+    } else {
+        photoPreview.style.backgroundImage = 'none';
+        photoPreview.style.backgroundColor = '#ddd';
+    }
+
+    messageEl.innerHTML = '';
+}
         async function relistJob(jobId) {
     if (!confirm('Relist this job? A new job will be posted with the same details and a fresh verification code.')) return;
 
