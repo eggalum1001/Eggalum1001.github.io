@@ -2093,6 +2093,83 @@
     </section>
 </div>
 
+<!-- Worker Profile Tab -->
+<div id="worker-profile" class="tab-content">
+    <section class="become-member">
+        <div class="container">
+            <div class="section-title">
+                <h2>My Worker Profile</h2>
+                <p>View and update your information</p>
+            </div>
+            <form id="workerProfileForm" class="member-form">
+                <div class="form-group" style="text-align: center;">
+                    <label>Profile Photo</label>
+                    <div id="profilePhotoPreview" style="width: 120px; height: 120px; border-radius: 50%; background-color: #ddd; background-size: cover; background-position: center; margin: 0 auto 15px;"></div>
+                    <div class="file-upload" id="profilePhotoUpload">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to change your profile photo</p>
+                        <input type="file" id="workerProfilePhoto" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="profileFullName">Full Name</label>
+                    <input type="text" id="profileFullName" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="profilePhone">Phone Number</label>
+                    <input type="tel" id="profilePhone" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="profileBio">Bio (optional)</label>
+                    <textarea id="profileBio" class="form-control" rows="3" placeholder="Tell clients about your experience and style"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="profileServices">Services You Provide (Max 3)</label>
+                    <select id="profileServices" class="form-control" multiple required>
+                        <option value="electrician">Electrician</option>
+                        <option value="plumber">Plumber</option>
+                        <option value="painter">Painter</option>
+                        <option value="mason">Mason</option>
+                        <option value="landscaper">Landscaper/Gardener</option>
+                        <option value="welder">Welder</option>
+                        <option value="carpenter">Carpenter</option>
+                        <option value="strong-hands">Strong Hands</option>
+                        <option value="hvac">HVAC Technician</option>
+                        <option value="locksmith">Locksmith</option>
+                        <option value="tiler">Tiler</option>
+                        <option value="cleaner">Cleaner</option>
+                    </select>
+                    <small>Hold Ctrl/Cmd to select. Maximum 3 services allowed.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="profileExperience">Years of Experience</label>
+                    <input type="number" id="profileExperience" class="form-control" min="0" required>
+                </div>
+
+                <div style="background: #e7f3ff; border-left: 4px solid var(--primary); padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                    <p style="font-size: 0.9rem; color: var(--dark);">
+                        <strong>Verification Status:</strong>
+                        <span id="profileVerificationStatus" style="font-weight: 700;"></span>
+                    </p>
+                    <p style="font-size: 0.85rem; color: var(--gray); margin-top: 8px;">
+                        To update your TRN or Government ID, please contact support. Identity documents require admin verification.
+                    </p>
+                </div>
+
+                <div id="profileMessage"></div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>
     <!-- App Download Section -->
     <section class="app-download">
         <div class="container">
