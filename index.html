@@ -2297,6 +2297,75 @@
             if (tabId === 'worker-profile') {
     loadWorkerProfile();
             }
+    document.getElementById('workerProfileForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const messageEl = document.getElementById('profileMessage');
+    messageEl.innerHTML = '';
+
+    const selectedServices = Array.from(
+        document.getElementById('profileServices').selectedOptions
+    ).map(opt => opt.value);
+
+    if (selectedServices.length === 0) {
+        messageEl.innerHTML = '<p style="color: var(--danger);">Please select at least one service.</p>';
+        return;
+    }
+    if (selectedServices.length > 3) {
+        messageEl.innerHTML = '<p style="color: var(--danger);">Maximum 3 services allowed.</p>';
+        return;
+    }
+
+    const photoFile = document.getElementById('workerProfilePhoto').files[0];
+    let newPhotoPath = null;
+    if (photoFile) {
+        const path = `${currentUser.id}/${Date.now()}-${photoFile.name}`;
+        const { error: uploadError } = await db.storage
+            .from('worker-photos')
+            .upload(path, photoFile);
+        if (uploadError) {
+            console.error('Photo upload error:', uploadError);
+            messageEl.innerHTML = `<p style="color: var(--danger);">Photo upload failed: ${uploadError.message}</p>`;
+            return;
+        }
+        newPhotoPath = path;
+    }
+
+    const updates = {
+        full_name: document.getElementById('profileFullName').value.trim(),
+        phone: document.getElementById('profilePhone').value.trim(),
+        bio: document.getElementById('profileBio').value.trim() || null,
+        services: selectedServices,
+        experience_years: Number(document.getElementById('profileExperience').value) || 0
+    };
+
+    if (newPhotoPath) updates.profile_photo_url = newPhotoPath;
+
+    const { error } = await db
+        .from('workers')
+        .update(updates)
+        .eq('user_id', currentUser.id);
+
+    if (error) {
+        console.error('Profile update error:', error);
+        messageEl.innerHTML = `<p style="color: var(--danger);">Save failed: ${error.message}</p>`;
+        return;
+    }
+
+    messageEl.innerHTML = '<p style="color: var(--success);">Profile updated successfully.</p>';
+    showNotification('Profile saved.');
+    loadWorkerProfile();
+});
+
+document.getElementById('profilePhotoUpload').addEventListener('click', function() {
+    document.getElementById('workerProfilePhoto').click();
+});
+document.getElementById('workerProfilePhoto').addEventListener('change', function() {
+    if (this.files && this.files[0]) {
+        const preview = document.getElementById('profilePhotoPreview');
+        preview.style.backgroundImage = `url('${URL.createObjectURL(this.files[0])}')`;
+    }
+});        
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
 });
