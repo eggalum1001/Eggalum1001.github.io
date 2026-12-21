@@ -4610,10 +4610,12 @@ function updateAuthUI(user) {
                 .maybeSingle();
 
             if (profile && profile.verification_status === 'approved') {
-                if (dashNav) dashNav.style.display = 'list-item';
-                if (profileNav) profileNav.style.display = 'list-item';
+    if (dashNav) dashNav.style.display = 'list-item';
+    if (profileNav) profileNav.style.display = 'list-item';
+} else if (profile && profile.verification_status === 'pending') {
+    // Pending workers can see and edit their own profile, but not the dashboard
+    if (profileNav) profileNav.style.display = 'list-item';
             }
-        })();
     } else {
         loginBtn.style.display = '';
         signupBtn.style.display = '';
