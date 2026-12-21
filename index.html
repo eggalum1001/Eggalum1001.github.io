@@ -4627,6 +4627,32 @@ function updateAuthUI(user) {
             const el = document.getElementById(id);
             if (el) el.innerHTML = '';
         });
+        // Clear worker profile fields on logout
+['profileFullName', 'profilePhone', 'profileBio', 'profileExperience'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+});
+const profileServicesEl = document.getElementById('profileServices');
+if (profileServicesEl) {
+    Array.from(profileServicesEl.options).forEach(opt => opt.selected = false);
+}
+const profilePhotoEl = document.getElementById('profilePhotoPreview');
+if (profilePhotoEl) {
+    profilePhotoEl.style.backgroundImage = 'none';
+    profilePhotoEl.style.backgroundColor = '#ddd';
+}
+const profileStatusEl = document.getElementById('profileVerificationStatus');
+if (profileStatusEl) profileStatusEl.textContent = '';
+const profileMsgEl = document.getElementById('profileMessage');
+if (profileMsgEl) profileMsgEl.innerHTML = '';
+        
+        // Switch back to Home tab on logout
+document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+const homeTab = document.getElementById('home');
+if (homeTab) homeTab.classList.add('active');
+document.querySelectorAll('.tab-link').forEach(l => l.classList.remove('active'));
+const homeLink = document.querySelector('.tab-link[data-tab="home"]');
+if (homeLink) homeLink.classList.add('active');
 
         if (dashNav) dashNav.style.display = 'none';
         if (profileNav) profileNav.style.display = 'none';
