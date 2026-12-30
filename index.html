@@ -395,6 +395,33 @@
             margin-bottom: 8px;
             font-weight: 600;
         }
+        .parish-grid {
+           display: grid;
+  
+           grid-template-columns: repeat(2, 1fr);
+           gap: 8px;
+           padding: 12px;
+           background: #f8f9fa;
+           border-radius: 6px;
+           margin-top: 8px;
+       }
+
+       .parish-grid label {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 4px;
+          font-size: 0.9rem;
+          cursor: pointer;
+          user-select: none;
+       }
+
+     .parish-grid input[type="checkbox"] {
+          width: 16px;
+          height: 16px;
+          margin: 0;
+          cursor: pointer;
+       }
 
         .form-control {
             width: 100%;
@@ -2017,6 +2044,26 @@
                             <option value="cleaner">Cleaner</option>
                         </select>
                         <small>Hold Ctrl/Cmd to select. Maximum 3 services allowed.</small>
+                    </div>
+                    <div class="form-group">
+    <label>Parishes Where You Can Work</label>
+    <div class="parish-grid">
+        <label><input type="checkbox" class="parish-checkbox" value="Kingston"> Kingston</label>
+        <label><input type="checkbox" class="parish-checkbox" value="St. Andrew"> St. Andrew</label>
+        <label><input type="checkbox" class="parish-checkbox" value="St. Thomas"> St. Thomas</label>
+        <label><input type="checkbox" class="parish-checkbox" value="Portland"> Portland</label>
+        <label><input type="checkbox" class="parish-checkbox" value="St. Mary"> St. Mary</label>
+        <label><input type="checkbox" class="parish-checkbox" value="St. Ann"> St. Ann</label>
+        <label><input type="checkbox" class="parish-checkbox" value="Trelawny"> Trelawny</label>
+        <label><input type="checkbox" class="parish-checkbox" value="St. James"> St. James</label>
+        <label><input type="checkbox" class="parish-checkbox" value="Hanover"> Hanover</label>
+        <label><input type="checkbox" class="parish-checkbox" value="Westmoreland"> Westmoreland</label>
+        <label><input type="checkbox" class="parish-checkbox" value="St. Elizabeth"> St. Elizabeth</label>
+        <label><input type="checkbox" class="parish-checkbox" value="Manchester"> Manchester</label>
+        <label><input type="checkbox" class="parish-checkbox" value="Clarendon"> Clarendon</label>
+        <label><input type="checkbox" class="parish-checkbox" value="St. Catherine"> St. Catherine</label>
+    </div>
+    <small>Select all parishes you're willing to travel to for work.</small>
                     </div>
                     <div id="certificationSection" class="certification-requirements">
                         <h4><i class="fas fa-exclamation-circle"></i> Certification Required</h4>
@@ -4408,6 +4455,14 @@ memberForm.addEventListener('submit', async function(e) {
         showNotification('Please select at least one service.');
         return;
     }
+    const selectedParishes = Array.from(
+    document.querySelectorAll('#memberForm .parish-checkbox:checked')
+).map(cb => cb.value);
+
+if (selectedParishes.length === 0) {
+    showNotification('Please select at least one parish where you can work.');
+    return;
+}
 
     if (selectedServices.length > 3) {
         showNotification('You can only select a maximum of 3 services.');
